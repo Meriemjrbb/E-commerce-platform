@@ -1,0 +1,96 @@
+﻿@model E_commerce_platform.Models.Produit
+
+@{
+    ViewData["Title"] = "Supprimer le Produit";
+}
+
+<style>
+    .delete-container {
+        padding: 40px 0;
+        background: #f7fafc;
+        min-height: 70vh;
+    }
+
+    .delete-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .warning-icon {
+        font-size: 5rem;
+        color: #dc3545;
+        margin-bottom: 20px;
+    }
+
+    .product-preview {
+        background: #f7fafc;
+        border-radius: 15px;
+        padding: 25px;
+        margin: 30px 0;
+        text-align: left;
+    }
+
+    .info-row {
+        padding: 10px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+</style>
+
+<div class="delete-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="delete-card">
+                    <div class="warning-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+
+                    <h2 class="mb-3">Confirmer la suppression</h2>
+                    <p class="text-muted mb-4">Êtes-vous sûr de vouloir supprimer ce produit ? Cette action est irréversible.</p>
+
+                    <div class="product-preview">
+                        <h4 class="mb-3">@Model.Nom</h4>
+                        <div class="info-row">
+                            <strong>Description :</strong>
+                            <div class="text-muted">@(string.IsNullOrEmpty(Model.Description) ? "Aucune description" : Model.Description)</div>
+                        </div>
+                        <div class="info-row">
+                            <strong>Prix :</strong> <span class="text-primary fw-bold">@Model.Prix.ToString("F2") DT</span>
+                        </div>
+                        <div class="info-row">
+                            <strong>Stock :</strong> @Model.Stock unité(s)
+                        </div>
+                        <div class="info-row">
+                            <strong>Catégorie :</strong> @Model.Categorie?.Nom
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                        {
+                            <div class="info-row">
+                                <strong>Image :</strong> @Model.ImageUrl
+                            </div>
+                        }
+                    </div>
+
+                    <form asp-action="Delete" method="post" class="mt-4">
+                        <input type="hidden" asp-for="Id" />
+                        <div class="d-flex gap-3 justify-content-center">
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-times"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-trash"></i> Supprimer définitivement
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

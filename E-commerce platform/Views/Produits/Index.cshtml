@@ -1,0 +1,351 @@
+﻿@model IEnumerable<E_commerce_platform.Models.Produit>
+
+@{
+    ViewData["Title"] = "Boutique - Nos Produits";
+}
+
+<style>
+    .product-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .product-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+    }
+
+    .product-image {
+        height: 280px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        position: relative;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .product-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(255,255,255,0.9);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #667eea;
+    }
+
+    .stock-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .stock-in {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .stock-low {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .stock-out {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .price-tag {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #667eea;
+        margin: 10px 0;
+    }
+
+    .product-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 10px;
+        min-height: 50px;
+    }
+
+    .product-description {
+        color: #718096;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 48px;
+    }
+
+    .btn-action {
+        border-radius: 25px;
+        padding: 8px 20px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-view {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+    }
+
+    .btn-view:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 40px;
+        border-radius: 0 0 30px 30px;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .section-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+</style>
+
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1 class="section-title mb-2"><i class="fas fa-campground"></i> Notre Boutique</h1>
+                <p class="section-subtitle mb-0">Découvrez notre sélection d'équipements de camping</p>
+            </div>
+            @{
+                var userRole = Context.Session.GetString("UserRole");
+                if (userRole == "Admin")
+                {
+                    <a asp-action="Create" class="btn btn-light btn-action mt-3 mt-md-0">
+                        <i class="fas fa-plus-circle"></i> Ajouter un produit
+                    </a>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Filtres et recherche -->
+    @if (ViewBag.Categories != null)
+    {
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+                <form method="get" asp-action="Index" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Rechercher</label>
+                        <input type="text" name="searchTerm" class="form-control" value="@(ViewBag.SearchTerm ?? "")" placeholder="Nom ou description..." />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Catégorie</label>
+                        <select name="categorieId" class="form-select">
+                            <option value="">Toutes les catégories</option>
+                            @foreach (var cat in ViewBag.Categories as List<E_commerce_platform.Models.Categorie>)
+                            {
+                                @if (ViewBag.CategorieId != null && (int)ViewBag.CategorieId == cat.Id)
+                                {
+                                    <option value="@cat.Id" selected>@cat.Nom</option>
+                                }
+                                else
+                                {
+                                    <option value="@cat.Id">@cat.Nom</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Trier par</label>
+                        <select name="sortBy" class="form-select">
+                            @if (ViewBag.SortBy == null || ViewBag.SortBy.ToString() == "nom")
+                            {
+                                <option value="nom" selected>Nom (A-Z)</option>
+                                <option value="prix-asc">Prix croissant</option>
+                                <option value="prix-desc">Prix décroissant</option>
+                            }
+                            else if (ViewBag.SortBy.ToString() == "prix-asc")
+                            {
+                                <option value="nom">Nom (A-Z)</option>
+                                <option value="prix-asc" selected>Prix croissant</option>
+                                <option value="prix-desc">Prix décroissant</option>
+                            }
+                            else
+                            {
+                                <option value="nom">Nom (A-Z)</option>
+                                <option value="prix-asc">Prix croissant</option>
+                                <option value="prix-desc" selected>Prix décroissant</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="fas fa-search"></i> Filtrer
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-box-open" style="font-size: 4rem; color: #cbd5e0;"></i>
+            </div>
+            <h3 class="text-muted">Aucun produit trouvé</h3>
+            <p class="text-muted">Essayez de modifier vos critères de recherche.</p>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <p class="text-muted mb-0">
+                @(ViewBag.TotalItems != null ? ViewBag.TotalItems + " produit(s) trouvé(s)" : Model.Count() + " produit(s)")
+            </p>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+    @foreach (var p in Model)
+    {
+        <div class="col">
+                    <div class="card product-card shadow-sm h-100">
+                        <div class="product-image position-relative">
+                            @if (!string.IsNullOrEmpty(p.ImageUrl))
+                            {
+                                <img src="~/images/produits/@p.ImageUrl" alt="@p.Nom" />
+                            }
+                            else
+                            {
+                                <div class="d-flex align-items-center justify-content-center h-100 text-white">
+                                    <i class="fas fa-image" style="font-size: 3rem; opacity: 0.5;"></i>
+                                </div>
+                            }
+                            <div class="product-badge">
+                                @p.Categorie?.Nom
+                            </div>
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="product-title">@p.Nom</h5>
+                            
+                            <p class="product-description">@(string.IsNullOrEmpty(p.Description) ? "Aucune description disponible." : p.Description)</p>
+
+                            <div class="mt-auto">
+                                <div class="price-tag">@p.Prix.ToString("F2") DT</div>
+                                
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    @{
+                                        string stockClass = p.Stock > 10 ? "stock-in" : p.Stock > 0 ? "stock-low" : "stock-out";
+                                    }
+                                    <span class="stock-badge @stockClass">
+                                        @if (p.Stock > 10)
+                                        {
+                                            <i class="fas fa-check-circle"></i> <text>En stock</text>
+                                        }
+                                        else if (p.Stock > 0)
+                                        {
+                                            <i class="fas fa-exclamation-triangle"></i> <text>Stock faible (@p.Stock)</text>
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-times-circle"></i> <text>Rupture de stock</text>
+                                        }
+                                    </span>
+                </div>
+
+                                <div class="d-grid gap-2">
+                                    <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-view btn-action">
+                                        <i class="fas fa-eye"></i> Voir les détails
+                                    </a>
+                                    @{
+                                        var userRole2 = Context.Session.GetString("UserRole");
+                                        if (userRole2 == "Admin")
+                                        {
+                                            <div class="d-grid gap-2 mt-2">
+                                                <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-warning btn-sm btn-action">
+                                                    <i class="fas fa-edit"></i> Modifier
+                                                </a>
+                                                <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-danger btn-sm btn-action">
+                                                    <i class="fas fa-trash"></i> Supprimer
+                                                </a>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                </div>
+            </div>
+        </div>
+            }
+        </div>
+
+        <!-- Pagination Simplifiée -->
+        @if (ViewBag.TotalPages != null && ViewBag.TotalPages > 1)
+        {
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    @* 1. Bouton Précédent *@
+                    <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" 
+                           asp-route-searchTerm="@ViewBag.SearchTerm" 
+                           asp-route-categorieId="@ViewBag.CategorieId" 
+                           asp-route-sortBy="@ViewBag.SortBy">
+                            <i class="fas fa-chevron-left"></i> Précédent
+                        </a>
+                    </li>
+
+                    @* 2. boucle pour tous les numéros de page *@
+                    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@i" 
+                               asp-route-searchTerm="@ViewBag.SearchTerm" 
+                               asp-route-categorieId="@ViewBag.CategorieId" 
+                               asp-route-sortBy="@ViewBag.SortBy">
+                                @i
+                            </a>
+                        </li>
+                    }
+
+                    @* 3. Bouton Suivant *@
+                    <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" 
+                           asp-route-searchTerm="@ViewBag.SearchTerm" 
+                           asp-route-categorieId="@ViewBag.CategorieId" 
+                           asp-route-sortBy="@ViewBag.SortBy">
+                            Suivant <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+</div>

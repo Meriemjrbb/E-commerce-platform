@@ -1,0 +1,120 @@
+@model E_commerce_platform.Controllers.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Validation de commande";
+    var panier = ViewBag.Panier as E_commerce_platform.Models.Panier;
+    decimal total = ViewBag.Total ?? 0;
+}
+
+<style>
+    .checkout-container {
+        padding: 40px 0;
+        background: #f7fafc;
+        min-height: 70vh;
+    }
+
+    .checkout-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    .order-summary {
+        background: #f7fafc;
+        border-radius: 15px;
+        padding: 20px;
+    }
+</style>
+
+<div class="checkout-container">
+    <div class="container">
+        <h1 class="mb-4">
+            <i class="fas fa-shopping-bag"></i> Validation de commande
+        </h1>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="checkout-card">
+                    <h3 class="mb-4">Informations de livraison</h3>
+
+                    <form asp-action="Checkout" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Nom" class="form-label"></label>
+                                <input asp-for="Nom" class="form-control" />
+                                <span asp-validation-for="Nom" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control" type="email" readonly />
+                                <small class="text-muted">L'email ne peut pas être modifié</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Adresse" class="form-label"></label>
+                            <textarea asp-for="Adresse" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Adresse" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Telephone" class="form-label"></label>
+                            <input asp-for="Telephone" class="form-control" />
+                            <span asp-validation-for="Telephone" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Retour au panier
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check"></i> Confirmer la commande
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="checkout-card">
+                    <h4 class="mb-4">Résumé de la commande</h4>
+
+                    <div class="order-summary">
+                        @if (panier?.Lignes != null)
+                        {
+                            @foreach (var ligne in panier.Lignes)
+                            {
+                                <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                                    <div>
+                                        <strong>@ligne.Produit.Nom</strong>
+                                        <div class="small text-muted">x @ligne.Quantite</div>
+                                    </div>
+                                    <div class="text-end">
+                                        <strong>@((ligne.Produit.Prix * ligne.Quantite).ToString("F2")) DT</strong>
+                                    </div>
+                                </div>
+                            }
+                        }
+
+                        <div class="d-flex justify-content-between mt-3 pt-3 border-top">
+                            <strong>Total</strong>
+                            <strong class="text-primary" style="font-size: 1.3rem;">@total.ToString("F2") DT</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+
+

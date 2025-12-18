@@ -1,0 +1,82 @@
+﻿@model E_commerce_platform.Models.Categorie
+
+@{
+    ViewData["Title"] = "Supprimer la Catégorie";
+}
+
+<style>
+    .delete-container {
+        padding: 40px 0;
+        background: #f7fafc;
+        min-height: 70vh;
+    }
+
+    .delete-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        text-align: center;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .warning-icon {
+        font-size: 5rem;
+        color: #dc3545;
+        margin-bottom: 20px;
+    }
+
+    .category-preview {
+        background: #f7fafc;
+        border-radius: 15px;
+        padding: 30px;
+        margin: 30px 0;
+    }
+
+    .category-icon-large {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        margin: 0 auto 20px;
+    }
+</style>
+
+<div class="delete-container">
+    <div class="container">
+        <div class="delete-card">
+            <div class="warning-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+
+            <h2 class="mb-3">Confirmer la suppression</h2>
+            <p class="text-muted mb-4">Êtes-vous sûr de vouloir supprimer cette catégorie ? Cette action est irréversible.</p>
+
+            <div class="category-preview">
+                <div class="category-icon-large">
+                    <i class="fas fa-tag"></i>
+                </div>
+                <h3 class="mb-2">@Model.Nom</h3>
+                <p class="text-muted mb-0">ID: #@Model.Id</p>
+            </div>
+
+            <form asp-action="Delete" method="post" class="mt-4">
+                <input type="hidden" asp-for="Id" />
+                <div class="d-flex gap-3 justify-content-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        <i class="fas fa-trash"></i> Supprimer définitivement
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

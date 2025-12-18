@@ -1,0 +1,123 @@
+@model E_commerce_platform.Models.Utilisateur
+
+@{
+    ViewData["Title"] = "Mon Profil";
+}
+
+<style>
+    .profile-container {
+        padding: 40px 0;
+        background: #f7fafc;
+        min-height: 70vh;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .profile-header {
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+    }
+
+    .profile-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+    }
+</style>
+
+<div class="profile-container">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <h1 class="profile-title">
+                            <i class="fas fa-user-circle"></i> Mon Profil
+                        </h1>
+                        @if (Model.Role == "Admin")
+                        {
+                            <span class="badge bg-danger">Administrateur</span>
+                        }
+                    </div>
+
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["Success"]</div>
+                    }
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Error"]</div>
+                    }
+
+                    <form asp-action="Profile" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="Role" />
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nom</label>
+                                <input asp-for="Nom" class="form-control" required />
+                                <span asp-validation-for="Nom" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input asp-for="Email" class="form-control" type="email" readonly />
+                                <input type="hidden" asp-for="Email" />
+                                <small class="text-muted">L'email ne peut pas être modifié</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Adresse</label>
+                            <input asp-for="Adresse" class="form-control" />
+                            <span asp-validation-for="Adresse" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Téléphone</label>
+                            <input asp-for="Telephone" class="form-control" />
+                            <span asp-validation-for="Telephone" class="text-danger"></span>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <h5 class="mb-3">Changer le mot de passe</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nouveau mot de passe</label>
+                            <input name="newPassword" class="form-control" type="password" />
+                            <small class="text-muted">Laisser vide pour ne pas changer</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Confirmer le nouveau mot de passe</label>
+                            <input name="confirmNewPassword" class="form-control" type="password" />
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Retour
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Enregistrer les modifications
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

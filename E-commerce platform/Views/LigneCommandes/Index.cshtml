@@ -1,0 +1,33 @@
+﻿@model IEnumerable<E_commerce_platform.Models.LigneCommande>
+
+<h2>Liste des lignes de commande</h2>
+
+<p>
+    <a asp-action="Create">Ajouter une ligne</a>
+</p>
+
+<table border="1" cellpadding="6">
+    <tr>
+        <th>ID Commande</th>
+        <th>Produit</th>
+        <th>Quantité</th>
+        <th>Prix unitaire</th>
+        <th>Actions</th>
+    </tr>
+
+    @foreach (var l in Model)
+    {
+        <tr>
+            <td>@l.Commande.Id</td>
+            <td>@l.Produit.Nom</td>
+            <td>@l.Quantite</td>
+            <td>@l.PrixUnitaire</td>
+
+            <td>
+                <a asp-action="Edit" asp-route-id="@l.Id">Modifier</a> |
+                <a asp-action="Details" asp-route-id="@l.Id">Détails</a> |
+                <a asp-action="Delete" asp-route-id="@l.Id">Supprimer</a>
+            </td>
+        </tr>
+    }
+</table>

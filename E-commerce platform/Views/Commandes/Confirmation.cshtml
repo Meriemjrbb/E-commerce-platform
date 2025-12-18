@@ -1,0 +1,117 @@
+@model E_commerce_platform.Models.Commande
+
+@{
+    ViewData["Title"] = "Confirmation de commande";
+}
+
+<style>
+    .confirmation-container {
+        padding: 60px 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 70vh;
+        display: flex;
+        align-items: center;
+    }
+
+    .confirmation-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        text-align: center;
+    }
+
+    .success-icon {
+        font-size: 5rem;
+        color: #28a745;
+        margin-bottom: 20px;
+    }
+
+    .order-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #667eea;
+        margin: 20px 0;
+    }
+</style>
+
+<div class="confirmation-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="confirmation-card">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+
+                    <h1 class="mb-3">Commande confirmée !</h1>
+                    <p class="text-muted mb-4">Merci pour votre achat. Votre commande a été enregistrée avec succès.</p>
+
+                    <div class="order-number">
+                        Commande #@Model.Id.ToString("D6")
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6 mb-3">
+                            <strong>Date de commande</strong>
+                            <div>@Model.DateCommande.ToString("dd/MM/yyyy à HH:mm")</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Montant total</strong>
+                            <div class="text-primary" style="font-size: 1.5rem; font-weight: 700;">
+                                @Model.MontantTotal.ToString("F2") DT
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <strong>Statut :</strong>
+                        <span class="badge bg-warning text-dark">@Model.Statut</span>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <h5 class="mb-3">Détails de la commande</h5>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Produit</th>
+                                    <th>Quantité</th>
+                                    <th>Prix unitaire</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Lignes != null)
+                                {
+                                    @foreach (var ligne in Model.Lignes)
+                                    {
+                                        <tr>
+                                            <td>@ligne.Produit.Nom</td>
+                                            <td>@ligne.Quantite</td>
+                                            <td>@ligne.PrixUnitaire.ToString("F2") DT</td>
+                                            <td>@((ligne.Quantite * ligne.PrixUnitaire).ToString("F2")) DT</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-4">
+                        <a asp-action="Index" class="btn btn-primary btn-lg me-2">
+                            <i class="fas fa-list"></i> Voir mes commandes
+                        </a>
+                        <a asp-controller="Produits" asp-action="Index" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-shopping-bag"></i> Continuer les achats
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

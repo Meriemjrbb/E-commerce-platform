@@ -1,0 +1,14 @@
+[Dd]ebug/
+[Rr]elease/
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.userprefs
+*.sln.docstates
+.DS_Store
+node_modules/
+.env
+appsettings.Development.json
+appsettings.Local.json

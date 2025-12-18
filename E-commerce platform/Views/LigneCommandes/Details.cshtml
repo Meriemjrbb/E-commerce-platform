@@ -1,0 +1,13 @@
+﻿@model E_commerce_platform.Models.LigneCommande
+
+<h2>Détails de la ligne de commande</h2>
+
+<p><strong>ID Commande :</strong> @Model.Commande.Id</p>
+<p><strong>Produit :</strong> @Model.Produit.Nom</p>
+<p><strong>Quantité :</strong> @Model.Quantite</p>
+<p><strong>Prix unitaire :</strong> @Model.PrixUnitaire</p>
+
+<br />
+
+<a asp-action="Edit" asp-route-id="@Model.Id">Modifier</a> |
+<a asp-action="Index">Retour à la liste</a>

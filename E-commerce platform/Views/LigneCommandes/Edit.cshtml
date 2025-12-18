@@ -1,0 +1,35 @@
+﻿@model E_commerce_platform.Models.LigneCommande
+
+<h2>Modifier la ligne de commande</h2>
+
+<form asp-action="Edit">
+
+    <!-- ID caché -->
+    <input type="hidden" asp-for="Id" />
+
+    <p>
+        <label>Commande :</label><br />
+        <select asp-for="CommandeId" asp-items="ViewBag.Commandes"></select>
+    </p>
+
+    <p>
+        <label>Produit :</label><br />
+        <select asp-for="ProduitId" asp-items="ViewBag.Produits"></select>
+    </p>
+
+    <p>
+        <label>Quantité :</label><br />
+        <input asp-for="Quantite" />
+    </p>
+
+    <p>
+        <label>Prix unitaire :</label><br />
+        <input asp-for="PrixUnitaire" />
+    </p>
+
+    <button type="submit">Enregistrer</button>
+</form>
+
+<br />
+
+<a asp-action="Index">Retour à la liste</a>

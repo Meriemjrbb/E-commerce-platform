@@ -1,0 +1,133 @@
+﻿@model E_commerce_platform.Models.Commande
+
+@{
+    ViewData["Title"] = "Modifier la Commande";
+    var statuts = new List<string> { "En attente", "En préparation", "Livrée", "Annulée" };
+}
+
+<style>
+    .form-container {
+        padding: 40px 0;
+        background: #f7fafc;
+        min-height: 70vh;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px 15px 0 0;
+        margin: -40px -40px 30px -40px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 12px 15px;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.25);
+    }
+
+    .info-box {
+        background: #f7fafc;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-left: 4px solid #f59e0b;
+    }
+</style>
+
+<div class="form-container">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Commandes</a></li>
+                <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.Id">Commande #@Model.Id.ToString("D6")</a></li>
+                <li class="breadcrumb-item active">Modifier</li>
+            </ol>
+        </nav>
+
+        <div class="form-card">
+            <div class="form-header">
+                <h2 class="mb-0">
+                    <i class="fas fa-edit"></i> Modifier la commande #@Model.Id.ToString("D6")
+                </h2>
+            </div>
+
+            <div class="info-box">
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Date de commande :</strong><br />
+                        <span class="text-muted">@Model.DateCommande.ToString("dd/MM/yyyy à HH:mm")</span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Montant total :</strong><br />
+                        <span class="text-primary fw-bold" style="font-size: 1.2rem;">@Model.MontantTotal.ToString("F2") DT</span>
+                    </div>
+                </div>
+            </div>
+
+            <form asp-action="Edit" method="post">
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+                <div asp-validation-summary="All" class="alert alert-danger"></div>
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="DateCommande" />
+                <input type="hidden" asp-for="MontantTotal" />
+
+                <div class="mb-3">
+                    <label asp-for="UtilisateurId" class="form-label">Client</label>
+                    <select asp-for="UtilisateurId" class="form-select" asp-items="ViewBag.UtilisateurId" disabled>
+                    </select>
+                    <input type="hidden" asp-for="UtilisateurId" />
+                    <span asp-validation-for="UtilisateurId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Statut" class="form-label">Statut de la commande</label>
+                    <select asp-for="Statut" class="form-select">
+                        @foreach (var statut in statuts)
+                        {
+                            <option value="@statut" selected="@(Model.Statut == statut)">@statut</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Statut" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-arrow-left"></i> Annuler
+                    </a>
+                    <button type="submit" class="btn btn-warning btn-lg">
+                        <i class="fas fa-save"></i> Enregistrer les modifications
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

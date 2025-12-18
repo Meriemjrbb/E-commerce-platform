@@ -1,0 +1,188 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - E_commerce_platform</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-campground text-primary"></i> Camping Store
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home"></i> Accueil
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Produits" asp-action="Index">
+                                <i class="fas fa-box"></i> Produits
+                            </a>
+                        </li>
+                        @{
+                            var userId = Context.Session.GetInt32("UserId");
+                            var userRole = Context.Session.GetString("UserRole");
+                            
+                            if (userId.HasValue)
+                            {
+                                @if (userRole != "Admin")
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link text-dark" asp-controller="Cart" asp-action="Index">
+                                            <i class="fas fa-shopping-cart"></i> Panier
+                                        </a>
+                                    </li>
+                                }
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Commandes" asp-action="Index">
+                                        <i class="fas fa-receipt"></i> @(userRole == "Admin" ? "Les Commandes" : "Mes Commandes")
+                                    </a>
+                                </li>
+                                @if (userRole == "Admin")
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link text-dark" asp-controller="Categories" asp-action="Index">
+                                            <i class="fas fa-tags"></i> Catégories
+                                        </a>
+                                    </li>
+                                }
+                            }
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (userId.HasValue)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user"></i> @Context.Session.GetString("UserName")
+                                    @if (userRole == "Admin")
+                                    {
+                                        <span class="badge bg-danger ms-1">Admin</span>
+                                    }
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                            <i class="fas fa-user-circle"></i> Mon Profil
+                                        </a>
+                                    </li>
+                                    @if (userRole == "Admin")
+                                    {
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a class="dropdown-item text-primary" asp-controller="Produits" asp-action="Index">
+                                                <i class="fas fa-box"></i> Gérer les Produits
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item text-primary" asp-controller="Categories" asp-action="Index">
+                                                <i class="fas fa-tags"></i> Gérer les Catégories
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item text-primary" asp-controller="Commandes" asp-action="Index">
+                                                <i class="fas fa-receipt"></i> Gérer les Commandes
+                                            </a>
+                                        </li>
+                                    }
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Account" asp-action="Logout">
+                                            <i class="fas fa-sign-out-alt"></i> Déconnexion
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">
+                                    <i class="fas fa-sign-in-alt"></i> Connexion
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">
+                                    <i class="fas fa-user-plus"></i> Inscription
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main role="main" class="pb-3">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin: 0; border-radius: 0;">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin: 0; border-radius: 0;">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row py-4">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="text-white mb-3">
+                        <i class="fas fa-campground"></i> Camping Store
+                    </h5>
+                    <p class="text-muted mb-0">
+                        Votre destination pour tous vos équipements de camping et d'aventure en plein air.
+                    </p>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="text-white mb-3">Liens rapides</h5>
+                    <ul class="list-unstyled">
+                        <li><a asp-controller="Home" asp-action="Index" class="text-muted text-decoration-none"><i class="fas fa-home me-2"></i>Accueil</a></li>
+                        <li><a asp-controller="Produits" asp-action="Index" class="text-muted text-decoration-none"><i class="fas fa-box me-2"></i>Produits</a></li>
+                        <li><a asp-controller="Account" asp-action="Login" class="text-muted text-decoration-none"><i class="fas fa-sign-in-alt me-2"></i>Connexion</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="text-white mb-3">Contact</h5>
+                    <ul class="list-unstyled">
+                        <li class="text-muted"><i class="fas fa-envelope me-2"></i>contact@campingstore.tn</li>
+                        <li class="text-muted"><i class="fas fa-phone me-2"></i>+216 XX XXX XXX</li>
+                        <li class="text-muted"><i class="fas fa-map-marker-alt me-2"></i>Tunisie</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-3" style="border-color: rgba(255,255,255,0.1);">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <p class="text-muted mb-0">
+                        &copy; 2025 Camping Store. Tous droits réservés.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

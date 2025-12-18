@@ -1,0 +1,175 @@
+@model E_commerce_platform.Models.Panier
+
+@{
+    ViewData["Title"] = "Mon Panier";
+    decimal total = ViewBag.Total ?? 0;
+}
+
+<style>
+    .cart-container {
+        padding: 40px 0;
+        background: #f7fafc;
+        min-height: 70vh;
+    }
+
+    .cart-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+    }
+
+    .cart-item {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .cart-summary {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        position: sticky;
+        top: 20px;
+    }
+
+    .quantity-input {
+        width: 80px;
+        text-align: center;
+    }
+</style>
+
+<div class="cart-container">
+    <div class="container">
+        <div class="cart-header">
+            <h1 class="mb-0">
+                <i class="fas fa-shopping-cart"></i> Mon Panier
+            </h1>
+        </div>
+
+        @if (Model?.Lignes == null || !Model.Lignes.Any())
+        {
+            @* SECTION : SI LE PANIER EST VIDE *@
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-shopping-cart" style="font-size: 5rem; color: #cbd5e0;"></i>
+                </div>
+                <h3 class="text-muted">Votre panier est vide</h3>
+                <p class="text-muted">Découvrez nos produits et commencez vos achats !</p>
+                <a asp-controller="Produits" asp-action="Index" class="btn btn-primary btn-lg mt-3">
+                    <i class="fas fa-shopping-bag"></i> Voir les produits
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                @* COLONNE GAUCHE : LISTE DES ARTICLES (CARDS) *@
+                <div class="col-lg-8">
+                    @foreach (var ligne in Model.Lignes)
+                    {
+                        @* COMPOSANT CARD : UN ARTICLE DU PANIER *@
+                        <div class="cart-item">
+                            <div class="row align-items-center">
+                                @* IMAGE DU PRODUIT *@
+                                <div class="col-md-2">
+                                    @if (!string.IsNullOrEmpty(ligne.Produit.ImageUrl))
+                                    {
+                                        <img src="~/images/produits/@ligne.Produit.ImageUrl" 
+                                             alt="@ligne.Produit.Nom" 
+                                             class="img-fluid rounded" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 100px;">
+                                            <i class="fas fa-image text-muted"></i>
+                                        </div>
+                                    }
+                                </div>
+                                @* INFOS : NOM ET CATÉGORIE *@
+                                <div class="col-md-4">
+                                    <h5 class="mb-1">@ligne.Produit.Nom</h5>
+                                    <p class="text-muted small mb-0">@ligne.Produit.Categorie?.Nom</p>
+                                </div>
+                                @* FORMULAIRE POUR MODIFIER LA QUANTITÉ (Sans JS) *@
+                                <div class="col-md-2">
+                                    <label class="form-label small">Quantité</label>
+                                    <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="d-flex align-items-center">
+                                        <input type="hidden" name="ligneId" value="@ligne.Id" />
+                                        <input type="number" 
+                                               name="quantite"
+                                               class="form-control quantity-input me-2" 
+                                               value="@ligne.Quantite" 
+                                               min="1" 
+                                               max="@ligne.Produit.Stock" />
+                                        <button type="submit" class="btn btn-sm btn-outline-primary" title="Mettre à jour">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </button>
+                                    </form>
+                                    <small class="text-muted">Stock: @ligne.Produit.Stock</small>
+                                </div>
+                                @* PRIX TOTAL PAR LIGNE (Prix * Quantité) *@
+                                <div class="col-md-2 text-center">
+                                    <strong class="text-primary">@((ligne.Produit.Prix * ligne.Quantite).ToString("F2")) DT</strong>
+                                    <div class="small text-muted">@ligne.Produit.Prix.ToString("F2") DT / unité</div>
+                                </div>
+                                @* BOUTON SUPPRIMER (Via Formulaire POST) *@
+                                <div class="col-md-2 text-end">
+                                    <form asp-controller="Cart" asp-action="RemoveItem" method="post">
+                                        <input type="hidden" name="ligneId" value="@ligne.Id" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Supprimer cet article ?')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="text-end mb-4">
+                        <form asp-controller="Cart" asp-action="ClearCart" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Êtes-vous sûr de vouloir vider votre panier ?')">
+                                <i class="fas fa-trash-alt"></i> Vider le panier
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                @* COLONNE DROITE : CARD RÉSUMÉ DE COMMANDE (STAY ON TOP) *@
+                <div class="col-lg-4">
+                    <div class="cart-summary">
+                        <h4 class="mb-4">Résumé de la commande</h4>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Articles (@Model.Lignes.Count)</span>
+                            <span id="cart-total">@total.ToString("F2") DT</span>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between mb-4">
+                            <strong>Total</strong>
+                            <strong class="text-primary" id="cart-total-final">@total.ToString("F2") DT</strong>
+                        </div>
+
+                        @* BOUTON VERS LE PAIEMENT *@
+                        <a asp-controller="Commandes" asp-action="Checkout" class="btn btn-primary btn-lg w-100 mb-2">
+                            <i class="fas fa-credit-card"></i> Passer la commande
+                        </a>
+
+                        <a asp-controller="Produits" asp-action="Index" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-arrow-left"></i> Continuer les achats
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+
+
+

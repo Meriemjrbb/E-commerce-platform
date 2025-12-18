@@ -1,0 +1,19 @@
+﻿@model E_commerce_platform.Models.LigneCommande
+
+<h2>Supprimer la ligne de commande</h2>
+
+<p>Voulez-vous vraiment supprimer cette ligne ?</p>
+
+<p><strong>ID Commande :</strong> @Model.Commande.Id</p>
+<p><strong>Produit :</strong> @Model.Produit.Nom</p>
+<p><strong>Quantité :</strong> @Model.Quantite</p>
+<p><strong>Prix unitaire :</strong> @Model.PrixUnitaire</p>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit">Supprimer</button>
+</form>
+
+<br />
+
+<a asp-action="Index">Retour à la liste</a>
